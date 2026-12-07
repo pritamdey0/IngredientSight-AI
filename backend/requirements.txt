@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+python-dotenv
+langgraph
+langchain
+langchain-google-genai
+google-genai
+httpx
+pillow
