@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     research_max_workers: int = 6
     pubmed_max_results: int = 5
     pubmed_fetch_abstracts: bool = True
+    # Optional NCBI API key. Raises the E-utilities limit from ~3 to 10 req/s.
+    pubmed_api_key: str = ""
+    # Minimum seconds between PubMed HTTP calls (throttle shared by all workers).
+    pubmed_request_interval: float = 0.34
 
     # ── Deployment ──────────────────────────────────────────────────────────
     # Comma-separated list of browser origins allowed to call the API, or "*"

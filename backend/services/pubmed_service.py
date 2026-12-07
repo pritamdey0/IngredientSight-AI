@@ -9,6 +9,7 @@ memoised per ingredient.
 import logging
 import re
 import threading
+import time
 
 import httpx
 
@@ -26,6 +27,48 @@ _TAG_RE = re.compile(r"<[^>]+>")
 _cache: dict[str, dict] = {}
 _cache_lock = threading.Lock()
 
+_throttle_lock = threading.Lock()
+_last_call = 0.0
+
+
+def _throttle() -> None:
+    """Space out E-utilities calls to stay under NCBI's per-IP rate limit."""
+    global _last_call
+    interval = max(settings.pubmed_request_interval, 0.0)
+    if interval <= 0:
+        return
+    with _throttle_lock:
+        wait = interval - (time.monotonic() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.monotonic()
+
+
+def _base_params() -> dict:
+    """Common E-utilities params (identification + optional NCBI API key)."""
+    params = {"email": settings.pubmed_email, "tool": "ingredientsight"}
+    if settings.pubmed_api_key:
+        params["api_key"] = settings.pubmed_api_key
+    return params
+
+
+def _get(client: httpx.Client, url: str, params: dict, retries: int = 3) -> httpx.Response:
+    """GET with throttling and retry on 429 / 5xx, honouring Retry-After."""
+    _throttle()
+    response = client.get(url, params=params)
+    attempt = 0
+    while response.status_code == 429 or response.status_code >= 500:
+        if attempt >= retries:
+            break
+        retry_after = response.headers.get("Retry-After")
+        delay = float(retry_after) if retry_after and retry_after.isdigit() else float(2 ** attempt)
+        logger.warning("PubMed HTTP %s; retrying in %.1fs", response.status_code, delay)
+        time.sleep(delay)
+        _throttle()
+        response = client.get(url, params=params)
+        attempt += 1
+    return response
+
 
 def clear_cache() -> None:
     """Drop the in-memory research cache (used by tests)."""
@@ -42,14 +85,15 @@ def _fetch_abstracts(client: httpx.Client, pmids: list[str]) -> dict[str, str]:
     if not pmids:
         return {}
     try:
-        response = client.get(
+        response = _get(
+            client,
             f"{EUTILS}/efetch.fcgi",
-            params={
+            {
                 "db": "pubmed",
                 "id": ",".join(pmids),
                 "rettype": "abstract",
                 "retmode": "xml",
-                "email": settings.pubmed_email,
+                **_base_params(),
             },
         )
         response.raise_for_status()
@@ -77,24 +121,25 @@ def _lookup(ingredient: str, max_results: int) -> dict:
         "term": query,
         "retmax": max_results,
         "retmode": "json",
-        "email": settings.pubmed_email,
+        **_base_params(),
     }
     search_url = f"https://pubmed.ncbi.nlm.nih.gov/?term={ingredient}"
     try:
         with httpx.Client(timeout=20) as client:
-            search = client.get(f"{EUTILS}/esearch.fcgi", params=params)
+            search = _get(client, f"{EUTILS}/esearch.fcgi", params)
             search.raise_for_status()
             ids = search.json().get("esearchresult", {}).get("idlist", [])
             if not ids:
                 return {"source": "PubMed", "query": ingredient, "papers": [], "url": search_url}
 
-            summary = client.get(
+            summary = _get(
+                client,
                 f"{EUTILS}/esummary.fcgi",
-                params={
+                {
                     "db": "pubmed",
                     "id": ",".join(ids),
                     "retmode": "json",
-                    "email": settings.pubmed_email,
+                    **_base_params(),
                 },
             )
             summary.raise_for_status()
