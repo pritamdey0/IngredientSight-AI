@@ -1,13 +1,16 @@
 <div align="center">
 
 ```
-██╗███╗   ██╗ ██████╗ ██████╗ ███████╗██████╗ ██╗███████╗███╗   ██╗████████╗
-██║████╗  ██║██╔════╝ ██╔══██╗██╔════╝██╔══██╗██║██╔════╝████╗  ██║╚══██╔══╝
-██║██╔██╗ ██║██║  ███╗██████╔╝█████╗  ██║  ██║██║███████╗██╔██╗ ██║   ██║
-██║██║╚██╗██║██║   ██║██╔══██╗██╔══╝  ██║  ██║██║╚════██║██║╚██╗██║   ██║
-██║██║ ╚████║╚██████╔╝██║  ██║███████╗██████╔╝██║███████║██║ ╚████║   ██║
-╚═╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═════╝ ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝
-                        S I G H T   ·   A I
+█████ █   █  ███  ████  █████ ████  █████ █████ █   █ █████
+  █   ██  █ █   █ █   █ █     █   █   █   █     ██  █   █
+  █   █ █ █ █     ████  ████  █   █   █   ████  █ █ █   █
+  █   █  ██ █ ███ █ █   █     █   █   █   █     █  ██   █
+█████ █   █  ███  █  █  █████ ████  █████ █████ █   █   █
+ ████ █████  ███  █   █ █████      ███  █████
+█       █   █   █ █   █   █       █   █   █
+ ███    █   █     █████   █       █████   █
+    █   █   █ ███ █   █   █       █   █   █
+████  █████  ███  █   █   █       █   █ █████
 ```
 
 **Evidence-informed cosmetic ingredient research, powered by Gemini Vision, PubChem & PubMed.**
@@ -178,6 +181,65 @@ The dev server runs on <http://localhost:5173> and proxies `/api` to
 
 ---
 
+## ☁️ Deployment
+
+Deploy the **backend on Render** and the **frontend on Vercel**. Push the repository to
+GitHub first — both platforms import it directly.
+
+### Backend → Render
+
+1. **New → Web Service**, connect the repository.
+2. Configure:
+
+   | Setting | Value |
+   | --- | --- |
+   | Root Directory | `backend` |
+   | Runtime | `Python 3` |
+   | Build Command | `pip install -r requirements.txt` |
+   | Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+
+3. Add environment variables:
+
+   | Key | Value |
+   | --- | --- |
+   | `GOOGLE_API_KEY` | your Gemini API key |
+   | `PUBMED_EMAIL` | your contact email |
+   | `PYTHON_VERSION` | `3.11.9` |
+   | `CORS_ORIGINS` | your Vercel URL (fill in after the frontend step) |
+
+4. Deploy, then copy the service URL, e.g. `https://ingredientsight-api.onrender.com`.
+
+### Frontend → Vercel
+
+1. **Add New → Project**, import the same repository.
+2. Configure:
+
+   | Setting | Value |
+   | --- | --- |
+   | Root Directory | `frontend` |
+   | Framework Preset | `Vite` |
+   | Build Command | `npm run build` |
+   | Output Directory | `dist` |
+
+3. Add an environment variable **before building** (Vite inlines it at build time):
+
+   | Key | Value |
+   | --- | --- |
+   | `VITE_API_BASE` | your Render URL, e.g. `https://ingredientsight-api.onrender.com` |
+
+4. Deploy, then copy the URL, e.g. `https://ingredientsight.vercel.app`.
+
+### Finish CORS
+
+Set the backend's `CORS_ORIGINS` to the exact Vercel URL from the previous step
+(e.g. `https://ingredientsight.vercel.app`) and redeploy the Render service. The two
+deployments are now wired together.
+
+> Jobs are held in memory, so run a **single** Render instance. Scaling to multiple
+> instances needs a shared job store (see Limitations).
+
+---
+
 ## 🔬 How the Pipeline Works
 
 1. **Upload or paste** — send an image (multipart) or a text ingredient list.
@@ -264,6 +326,7 @@ All settings are read from environment variables / `backend/.env`
 | `RESEARCH_MAX_WORKERS` | `6` | Parallel PubChem / PubMed workers |
 | `PUBMED_MAX_RESULTS` | `5` | PubMed results retrieved per ingredient |
 | `PUBMED_FETCH_ABSTRACTS` | `True` | Fetch abstracts via batched efetch |
+| `CORS_ORIGINS` | `*` | Comma-separated browser origins allowed to call the API (set to your Vercel URL in production) |
 
 ---
 

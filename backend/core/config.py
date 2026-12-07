@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     pubmed_max_results: int = 5
     pubmed_fetch_abstracts: bool = True
 
+    # ── Deployment ──────────────────────────────────────────────────────────
+    # Comma-separated list of browser origins allowed to call the API, or "*"
+    # to allow any origin (development default). Set this to your deployed
+    # frontend origin in production, e.g. "https://ingredientsight.vercel.app".
+    cors_origins: str = "*"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 

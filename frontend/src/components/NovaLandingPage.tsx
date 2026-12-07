@@ -38,17 +38,17 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
               <div className="flex flex-col gap-2">
                 <Reveal delayMs={150}>
                   <div className="font-mono text-xs uppercase tracking-[0.15em] text-white/90 drop-shadow-md">
-                    / INCI LIST + LABEL OCR
+                    / INCI LIST + GEMINI VISION OCR
                   </div>
                 </Reveal>
                 <Reveal delayMs={270}>
                   <div className="font-mono text-xs uppercase tracking-[0.15em] text-white/90 drop-shadow-md">
-                    / EU COSING ANNEX LOOKUP
+                    / PUBCHEM COMPOUND DATA
                   </div>
                 </Reveal>
                 <Reveal delayMs={390}>
                   <div className="font-mono text-xs uppercase tracking-[0.15em] text-white/90 drop-shadow-md">
-                    / ECHA CLP HAZARD CODES
+                    / PUBMED LITERATURE SEARCH
                   </div>
                 </Reveal>
               </div>
@@ -56,8 +56,8 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
               {/* Right Intro Copy */}
               <Reveal delayMs={300} className="max-w-sm sm:text-right">
                 <p className="text-lg sm:text-xl leading-relaxed text-white drop-shadow-md font-sans">
-                  Every name on the label, checked against the official EU annexes and ECHA CLP
-                  classifications, with the source printed next to each fact.
+                  Every name on the label, researched against PubChem compound records and PubMed
+                  literature, with the source printed next to each fact.
                 </p>
               </Reveal>
             </div>
@@ -70,7 +70,7 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
                 <Reveal delayMs={150}>
                   <div className="inline-block border-l-2 border-white bg-white/15 px-3 py-1.5 backdrop-blur-md mb-5">
                     <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white">
-                      REGULATORY LOOKUP ENGINE
+                      AI INGREDIENT RESEARCH ENGINE
                     </span>
                   </div>
                 </Reveal>
@@ -98,7 +98,7 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
               <Reveal delayMs={120}>
                 <div className="inline-block border-l-2 border-white bg-white/15 px-3 py-1.5 backdrop-blur-md">
                   <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-white">
-                    WHAT THE DATASET SAYS, NOTHING MORE
+                    WHAT THE PUBLIC DATA SAYS, NOTHING MORE
                   </span>
                 </div>
               </Reveal>
@@ -106,8 +106,8 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
               {/* Right Copy */}
               <Reveal delayMs={220} className="max-w-sm sm:text-right">
                 <p className="text-lg sm:text-xl leading-relaxed text-white drop-shadow-md">
-                  One deterministic lookup per ingredient. No risk score, no grade, and the same
-                  result every time you run it.
+                  One batched analysis per label. No risk score, no grade — just what the public
+                  data says, with nothing invented.
                 </p>
               </Reveal>
             </div>
@@ -128,9 +128,8 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
                 {/* Body */}
                 <Reveal delayMs={320}>
                   <p className="mt-6 max-w-md text-sm sm:text-base text-white/80 drop-shadow-md leading-relaxed">
-                    Paste the INCI list or photograph the pack. Each name is matched to its annex
-                    entry, concentration limit and CLP hazard codes, or plainly marked as having no
-                    data in the dataset.
+                    Paste the INCI list or photograph the pack. Each name is researched against
+                    PubChem and PubMed, with the source and any data gaps reported plainly.
                   </p>
                 </Reveal>
 
@@ -158,12 +157,12 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <h3 className="text-base sm:text-lg font-medium text-white">
-                          Label photo OCR
+                          Gemini Vision OCR
                         </h3>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                        Local text recognition turns a photo of the ingredient panel into a list you
-                        can correct before anything is checked.
+                        Gemini Vision reads a photo of the ingredient panel into a list you can
+                        review before anything is researched.
                       </p>
                     </div>
                   </div>
@@ -178,12 +177,12 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <h3 className="text-base sm:text-lg font-medium text-white">
-                          Annex status per name
+                          PubChem data per name
                         </h3>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                        Prohibited, restricted, on a positive list, no annex entry found or not
-                        identified, taken straight from the CosIng annex columns.
+                        Molecular formula, weight, SMILES and XLogP for each ingredient, with data
+                        gaps recorded rather than invented.
                       </p>
                     </div>
                   </div>
@@ -202,8 +201,8 @@ export const NovaLandingPage: React.FC<NovaLandingPageProps> = ({ onOpenAnalyzer
                         </h3>
                       </div>
                       <p className="mt-1.5 text-sm leading-relaxed text-white/70">
-                        Limits, CMR categories and CLP codes are printed with the annex entry and
-                        dataset snapshot they came from. Optional web context stays separate.
+                        PubChem records and PubMed papers are printed with each finding. Hazard
+                        signals stay separate from risk.
                       </p>
                     </div>
                   </div>
